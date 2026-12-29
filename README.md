@@ -134,10 +134,14 @@ Real camera files are larger and more detailed than painted ones, so a first sta
 ## What it does not do
 
 - Edit, tag or organize photos. For editing, look at [RapidRAW](https://github.com/CyberTimon/RapidRAW).
-- Recognize faces or things. Search knows dates, places, cameras, colors, shapes and names.
+- Recognize faces or things. Search knows dates, places, cameras, colors, shapes and names. Finding things is [coming next](#coming-next).
 - Show videos or RAW files. JPEG, HEIC, PNG, WebP, TIFF, GIF and BMP work.
 - Use wide-gamut color yet. iPhone photos can look slightly less vivid than on the phone.
 - Download from the cloud. Files that OneDrive or iCloud keep only online are skipped, not fetched.
+
+## Coming next
+
+**Search for what is in a photo.** Type `dog` or `beach` and those photos fly together. It will be an optional download that works fully offline, so Wallfly itself stays small and your photos stay yours.
 
 ## Questions
 
