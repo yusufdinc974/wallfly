@@ -6,7 +6,8 @@
 //!
 //! Each line of the tour is a time in seconds and what happens then:
 //! `order color`, `search istanbul 2023`, `photo 1200`, `zoom 6`, `next`,
-//! `home`, `end`. Frames are raw RGB at 30 a second. Time stands still until
+//! `home`, `end`. Frames are raw RGB at 30 a second, and `frames.size` says
+//! how wide and tall they are. Time stands still until
 //! every picture in view has loaded, so the clip shows the app at its best
 //! speed, not the recording computer's.
 use std::io::Write;
@@ -28,6 +29,8 @@ pub enum Act {
 pub struct Tour {
     acts: std::collections::VecDeque<(f64, Act)>,
     out: std::io::BufWriter<std::fs::File>,
+    /// Says how large the frames are: a small screen makes a smaller window.
+    size: PathBuf,
     pub time: f64,
     /// Asked for a picture of the window, still waiting for it.
     pub waiting: bool,
@@ -64,7 +67,7 @@ impl Tour {
     pub fn load(script: &Path, out: &PathBuf) -> Result<Self, String> {
         let text = std::fs::read_to_string(script).map_err(|e| format!("{}: {e}", script.display()))?;
         let f = std::fs::File::create(out).map_err(|e| format!("{}: {e}", out.display()))?;
-        Ok(Self { acts: parse(&text)?.into(), out: std::io::BufWriter::new(f), time: 0.0, waiting: false, calm: 0, shot: Default::default() })
+        Ok(Self { acts: parse(&text)?.into(), out: std::io::BufWriter::new(f), size: out.with_extension("size"), time: 0.0, waiting: false, calm: 0, shot: Default::default() })
     }
 
     pub fn due(&mut self) -> Option<Act> {
@@ -74,6 +77,7 @@ impl Tour {
     pub fn save(&mut self, img: &egui::ColorImage) -> std::io::Result<()> {
         let rgb: Vec<u8> = img.pixels().iter().flat_map(|p| [p.r(), p.g(), p.b()]).collect();
         self.out.write_all(&rgb)?;
+        std::fs::write(&self.size, format!("{} {}", img.width(), img.height()))?;
         self.out.flush()
     }
 }

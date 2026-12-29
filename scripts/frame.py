@@ -2,17 +2,18 @@
 
 python scripts/frame.py frames.rgb 30 out.png
 """
+import os
 import struct
 import sys
 import zlib
 
-W, H = 1280, 720
 path, number, out = sys.argv[1], int(sys.argv[2]), sys.argv[3]
+W, H = map(int, open(os.path.splitext(path)[0] + ".size").read().split())
 with open(path, "rb") as f:
     f.seek(W * H * 3 * number)
     px = f.read(W * H * 3)
 if len(px) != W * H * 3:
-    sys.exit(f"frame {number} is not in {path}: the window size or length is off")
+    sys.exit(f"frame {number} is not in {path}: the tour ended early or the window changed size")
 
 
 def chunk(kind, data):
@@ -24,6 +25,6 @@ with open(out, "wb") as f:
     f.write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", W, H, 8, 2, 0, 0, 0)))
     f.write(chunk(b"IDAT", zlib.compress(rows, 6)) + chunk(b"IEND", b""))
 kinds = len({px[i : i + 3] for i in range(0, len(px), 3 * 97)})
-print(f"{kinds} different colours")
+print(f"{kinds} different colours in {W}x{H}")
 if kinds < 300:
     sys.exit("almost blank: the wall was not drawn")
