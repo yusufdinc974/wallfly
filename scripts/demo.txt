@@ -1,0 +1,12 @@
+# The clip at the top of the README, over 50,000 painted pictures:
+# cargo run --release --example make_library -- demo 50000 640
+0 home
+0.5 photo 21400
+2.9 next
+3.7 home
+5.3 order color
+7.2 photo 31500
+9.4 home
+10.8 search istanbul 2023
+12.8 order place
+14.6 end

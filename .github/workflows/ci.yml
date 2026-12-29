@@ -1,0 +1,45 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      WALLFLY_HOME: ${{ github.workspace }}/smoke-home
+      WALLFLY_LOG: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --release
+      - run: cargo build --release --examples --bins
+      - run: ./target/release/examples/make_library demo 2000
+        shell: bash
+      # Flies through a real window, on a software graphics driver.
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq mesa-vulkan-drivers libxkbcommon-x11-0 xvfb
+          xvfb-run -a -s "-screen 0 1280x720x24" timeout 600 ./target/release/wallfly --tour scripts/smoke.txt smoke.rgb demo
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $p = Start-Process -PassThru -FilePath target/release/wallfly.exe -ArgumentList '--tour','scripts/smoke.txt','smoke.rgb','demo' -RedirectStandardError log.txt
+          if (-not $p.WaitForExit(600000)) { $p.Kill(); Get-Content log.txt; throw 'did not finish' }
+          Get-Content log.txt
+      - run: |
+          python scripts/frame.py smoke.rgb 3 smoke-1.png
+          python scripts/frame.py smoke.rgb 45 smoke-2.png
+          python scripts/frame.py smoke.rgb 115 smoke-3.png
+          python scripts/frame.py smoke.rgb 170 smoke-4.png
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-${{ matrix.os }}
+          path: smoke-*.png

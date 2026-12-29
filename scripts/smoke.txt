@@ -1,0 +1,5 @@
+0 home
+0.2 order color
+1.8 photo 700
+4.0 search istanbul
+6.0 end

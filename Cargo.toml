@@ -1,0 +1,57 @@
+[package]
+name = "wallfly"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+description = "Every photo you own on one giant wall you can fly through."
+license = "MIT"
+repository = "https://github.com/yusufdinc974/wallfly"
+readme = "README.md"
+keywords = ["photos", "gallery", "viewer", "wgpu", "gpu"]
+categories = ["multimedia::images", "gui"]
+exclude = ["docs/media/*"]
+
+[dependencies]
+eframe = { version = "0.38", default-features = false, features = ["default_fonts", "wgpu", "x11", "wayland"] }
+egui = { version = "0.38", default-features = false, features = ["bytemuck"] }
+bytemuck = { version = "1", features = ["derive"] }
+image = { version = "0.25", default-features = false, features = ["png", "webp", "gif", "bmp", "tiff"] }
+jpeg-decoder = { version = "0.3", default-features = false }
+jpeg-encoder = "0.7"
+zune-jpeg = "0.5"
+heic-rs = "0.2"
+kamadak-exif = "0.6"
+fast_image_resize = "6"
+walkdir = "2"
+flate2 = "1"
+rfd = "0.18"
+arboard = { version = "3", default-features = false, features = ["image-data"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+dirs = "6"
+
+[build-dependencies]
+winresource = "0.1"
+
+[dev-dependencies]
+exif = { package = "kamadak-exif", version = "0.6" }
+tempfile = "3"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+strip = true
+panic = "unwind"
+
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
+
+# Smaller and slower to build: for the files people download.
+[profile.dist]
+inherits = "release"
+lto = "fat"
+codegen-units = 1
