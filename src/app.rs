@@ -698,8 +698,10 @@ impl App {
         }
         self.toast(ui, area);
 
+        // Asked for after this frame was laid out, so it needs another one.
+        let asked = self.made.as_ref().is_some_and(|m| m.1 != self.order || m.2 != self.query.trim());
         // Sleep when nothing moves: an idle wall costs nothing.
-        if self.cam.moving() || gliding || more_tinies || self.tour.is_some() {
+        if asked || self.cam.moving() || gliding || more_tinies || self.tour.is_some() {
             ctx.request_repaint();
         } else if !self.views.idle() || !self.tiles.idle() || self.now - self.made_at < 2.0 {
             ctx.request_repaint_after(Duration::from_millis(16));
