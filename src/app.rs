@@ -63,6 +63,7 @@ pub struct App {
     was_home: bool,
     drag: Vec<(f64, Vec2)>,
     tab: bool,
+    tab_down: bool,
     help: bool,
     note: Option<(String, f64)>,
     tour: Option<Tour>,
@@ -142,6 +143,7 @@ impl App {
             was_home: true,
             drag: Vec::new(),
             tab: false,
+            tab_down: false,
             help: false,
             note: None,
             tour,
@@ -1117,10 +1119,13 @@ impl eframe::App for App {
     }
 
     fn raw_input_hook(&mut self, _: &egui::Context, raw: &mut egui::RawInput) {
-        // Tab means "next order" here, so egui must not see it.
+        // Tab means "next order" here, so egui must not see it. Holding it
+        // down counts once: the repeats arrive as more presses.
+        self.tab_down &= raw.focused;
         raw.events.retain(|e| match e {
             egui::Event::Key { key: Key::Tab, pressed, modifiers, .. } => {
-                self.tab |= *pressed && *modifiers == Modifiers::NONE;
+                self.tab |= *pressed && !self.tab_down && *modifiers == Modifiers::NONE;
+                self.tab_down = *pressed;
                 false
             }
             _ => true,
