@@ -96,9 +96,8 @@ impl Cache {
             // Always ask for the end: a failed write may have left part of itself behind.
             let at = self.tiny.seek(SeekFrom::End(0))?;
             let slot = at.div_ceil(TINY_BYTES as u64);
-            if slot * TINY_BYTES as u64 != at {
-                self.tiny.set_len(slot * TINY_BYTES as u64)?;
-            }
+            // Not `set_len`: Windows refuses that on a file opened for appending.
+            self.tiny.write_all(&vec![0; (slot * TINY_BYTES as u64 - at) as usize])?;
             self.tiny.write_all(tiny)?;
             let start = self.pack.seek(SeekFrom::End(0))?;
             self.pack.write_all(&[small, large].concat())?;

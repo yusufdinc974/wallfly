@@ -116,14 +116,18 @@ cargo run --release --example measure -- demo
 cargo run --release -- demo
 ```
 
-| 4-core Linux machine, no graphics card | |
-|---|---|
-| First start, 50,000 small pictures (640 px) | 67 s until every thumbnail is ready |
-| First start, 400 large pictures (12 megapixels, 1 MB each) | 3.8 s |
-| Next start, 50,000 pictures | 0.6 s |
-| Opening one 12-megapixel picture sharp | 45 ms |
-| Sorting 50,000 pictures into a new order | 7 to 43 ms |
-| Thumbnail cache | about 9 MB per 1,000 pictures |
+| | Windows 11 laptop | 4-core Linux machine |
+|---|---|---|
+| | i5-12500H, GTX 1650, 144 Hz | no graphics card |
+| Pictures (640 px) | 20,000 | 50,000 |
+| First start, until every thumbnail is ready | 9 s | 67 s |
+| Next start, until all of them are back | 0.3 s | 0.6 s |
+| Processor work per frame, flying | 0.4 to 1 ms | 1 ms |
+| Processor work per frame, during the first start | 7 to 14 ms | not measured |
+| Memory in use | 261 to 351 MB | 805 to 983 MB, graphics included |
+| Graphics memory in use | about 760 MB | none |
+
+On both, the cache takes about 9 MB per 1,000 pictures. On the Linux machine, 400 large pictures (12 megapixels, 1 MB each) took 3.8 s, opening one of them sharp took 45 ms, and sorting 50,000 pictures into a new order took 7 to 43 ms. On the laptop, a repeat start took about a second from launch to the full wall.
 
 Real camera files are larger and more detailed than painted ones, so a first start on your own photos takes longer. You can fly around while it reads. If you measure your library, please [share the result](https://github.com/yusufdinc974/wallfly/issues).
 
